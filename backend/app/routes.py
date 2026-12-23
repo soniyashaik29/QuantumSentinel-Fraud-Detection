@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import Dict
 
@@ -14,6 +14,8 @@ from database.operations import (
     get_all_transactions
 )
 
+from auth.dependencies import get_current_user
+
 router = APIRouter()
 
 
@@ -22,20 +24,21 @@ class TransactionRequest(BaseModel):
 
 
 @router.post("/predict")
-def predict_fraud(request: TransactionRequest):
-
+def predict_fraud(
+    request: TransactionRequest,
+    current_user: dict = Depends(get_current_user)
+):
     try:
-        # Validate transaction features
         if set(request.features.keys()) != set(feature_names):
             raise HTTPException(
                 status_code=400,
                 detail="Please provide all required transaction features."
             )
 
-        # Random Forest and XGBoost predictions
+        # Random Forest and XGBoost
         result = predict_transaction(request.features)
 
-        # Classical RBM prediction
+        # Classical RBM
         try:
             rbm_input = [
                 request.features[name]
@@ -53,7 +56,7 @@ def predict_fraud(request: TransactionRequest):
                 "message": str(error)
             }
 
-        # Quantum-Assisted RBM prediction
+        # Quantum-Assisted RBM
         try:
             quantum_input = [
                 request.features[name]
@@ -70,8 +73,9 @@ def predict_fraud(request: TransactionRequest):
                 "message": str(error)
             }
 
-        # Save all prediction results to MongoDB
+        # Save transaction under authenticated user
         saved_record = save_transaction(
+            current_user["user_id"],
             request.features,
             result
         )
@@ -93,10 +97,13 @@ def predict_fraud(request: TransactionRequest):
 
 
 @router.get("/transactions")
-def get_transactions():
-
+def get_transactions(
+    current_user: dict = Depends(get_current_user)
+):
     try:
-        transactions = get_all_transactions()
+        transactions = get_all_transactions(
+            current_user["user_id"]
+        )
 
         return {
             "status": "success",

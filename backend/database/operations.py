@@ -4,8 +4,9 @@ from datetime import datetime, timezone
 from database.connection import transactions_collection
 
 
-def save_transaction(transaction_data, prediction_result):
+def save_transaction(user_id, transaction_data, prediction_result):
     record = {
+        "user_id": str(user_id),
         "transaction_data": transaction_data,
         "prediction_result": prediction_result,
         "created_at": datetime.now(timezone.utc)
@@ -19,9 +20,11 @@ def save_transaction(transaction_data, prediction_result):
     }
 
 
-def get_all_transactions():
+def get_all_transactions(user_id):
     transactions = list(
-        transactions_collection.find().sort("_id", -1)
+        transactions_collection.find(
+            {"user_id": str(user_id)}
+        ).sort("_id", -1).limit(100)
     )
 
     for transaction in transactions:

@@ -5,12 +5,10 @@ import joblib
 from pathlib import Path
 
 
-# Project paths
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODEL_DIR = PROJECT_ROOT / "saved_models"
 
 
-# RBM architecture
 class RBM(torch.nn.Module):
 
     def __init__(self, n_visible, n_hidden):
@@ -34,7 +32,6 @@ class RBM(torch.nn.Module):
         )
 
 
-# Load Classical RBM
 checkpoint = torch.load(
     MODEL_DIR / "classical_rbm.pth",
     map_location="cpu",
@@ -53,19 +50,23 @@ classical_rbm.load_state_dict(
 classical_rbm.eval()
 
 
-# Load classifier
 classical_classifier = joblib.load(
     MODEL_DIR / "classical_rbm_classifier.pkl"
 )
 
 
-# Prediction function
-def predict_classical_rbm(transaction_data):
+def predict_classical_rbm_batch(transactions):
+
+    if not transactions:
+        return []
 
     values = np.asarray(
-        transaction_data,
+        transactions,
         dtype=np.float32
-    ).reshape(1, -1)
+    )
+
+    if values.ndim != 2:
+        raise ValueError("Expected a 2D transaction array")
 
     if values.shape[1] != checkpoint["n_visible"]:
         raise ValueError(
@@ -78,22 +79,36 @@ def predict_classical_rbm(transaction_data):
 
     with torch.no_grad():
 
-        tensor_data = torch.tensor(values)
+        tensor_data = torch.tensor(
+            values,
+            dtype=torch.float32
+        )
 
         hidden_features = (
             classical_rbm.hidden_probabilities(tensor_data)
         ).numpy()
 
-    prediction = int(
-        classical_classifier.predict(hidden_features)[0]
+    predictions = classical_classifier.predict(hidden_features)
+
+    probabilities = (
+        classical_classifier.predict_proba(hidden_features)[:, 1]
     )
 
-    probability = float(
-        classical_classifier.predict_proba(hidden_features)[0][1]
-    )
+    results = []
 
-    return {
-        "prediction": prediction,
-        "result": "Fraud" if prediction == 1 else "Legitimate",
-        "fraud_probability": round(probability, 6)
-    }
+    for prediction, probability in zip(predictions, probabilities):
+
+        prediction = int(prediction)
+
+        results.append({
+            "prediction": prediction,
+            "result": "Fraud" if prediction == 1 else "Legitimate",
+            "fraud_probability": round(float(probability), 6)
+        })
+
+    return results
+
+
+def predict_classical_rbm(transaction_data):
+
+    return predict_classical_rbm_batch([transaction_data])[0]

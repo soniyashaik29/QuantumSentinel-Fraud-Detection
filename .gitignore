@@ -34,3 +34,17 @@ dataset/processed/
 
 # Old model backups
 saved_models/*_old.*
+
+# Python environment
+quantumguard/
+venv/
+env/
+.venv/
+# Ignore all local datasets
+dataset/
+
+# Temporary password reset script
+backend/reset_account_password.py
+
+# Ignore virtual environments in any folder
+**/.venv/

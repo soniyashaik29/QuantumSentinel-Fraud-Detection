@@ -22,6 +22,11 @@ client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
 database = client[DATABASE_NAME]
 
 transactions_collection = database["transactions"]
+# QuantumSentinel collections
+users_collection = database["users"]
+uploads_collection = database["uploads"]
+analysis_history_collection = database["analysis_history"]
+login_activity_collection = database["login_activity"]
 
 
 def test_connection():
@@ -33,3 +38,4 @@ def test_connection():
     except Exception as error:
         print("MongoDB connection failed:", error)
         return False
+users_collection.create_index("email", unique=True)

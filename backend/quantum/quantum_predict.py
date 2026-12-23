@@ -1,6 +1,5 @@
 
 from pathlib import Path
-import json
 import joblib
 import numpy as np
 import torch
@@ -9,8 +8,9 @@ import pennylane as qml
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODEL_DIR = PROJECT_ROOT / "saved_models"
 
-# Load newly trained models
+# Load trained models
 pca = joblib.load(MODEL_DIR / "quantum_pca_new.pkl")
+
 classifier = joblib.load(
     MODEL_DIR / "quantum_rbm_classifier_new.pkl"
 )
@@ -33,7 +33,12 @@ device = qml.device("default.qubit", wires=n_qubits)
 
 @qml.qnode(device)
 def quantum_circuit(inputs):
-    qml.AngleEmbedding(inputs, wires=range(n_qubits), rotation="Y")
+
+    qml.AngleEmbedding(
+        inputs,
+        wires=range(n_qubits),
+        rotation="Y"
+    )
 
     for i in range(n_qubits):
         qml.CNOT(wires=[i, (i + 1) % n_qubits])
@@ -44,30 +49,36 @@ def quantum_circuit(inputs):
     ]
 
 
-def predict_quantum_rbm(transaction_data):
+def predict_quantum_rbm_batch(transactions):
+
+    if not transactions:
+        return []
 
     values = np.asarray(
-        transaction_data,
+        transactions,
         dtype=np.float32
-    ).reshape(1, -1)
+    )
 
-    if values.shape[1] != 30:
+    if values.ndim != 2 or values.shape[1] != 30:
         raise ValueError("Exactly 30 features are required")
 
     if not np.isfinite(values).all():
         raise ValueError("Invalid transaction values")
 
-    # PCA transformation
+    # Batch PCA transformation
     pca_features = pca.transform(values)
 
     # Quantum angle encoding
     angles = np.pi * np.tanh(pca_features)
 
-    # Quantum circuit
+    # Preserve the original circuit and process each row
     quantum_features = np.asarray(
-        quantum_circuit(angles[0]),
+        [
+            quantum_circuit(row)
+            for row in angles
+        ],
         dtype=np.float32
-    ).reshape(1, 4)
+    ).reshape(len(values), 4)
 
     # Hybrid feature construction
     hybrid_features = np.concatenate(
@@ -78,22 +89,43 @@ def predict_quantum_rbm(transaction_data):
     if hybrid_features.shape[1] != 34:
         raise ValueError("Expected 34 hybrid features")
 
-    # RBM hidden probability
-    x = torch.tensor(hybrid_features, dtype=torch.float32)
+    # Batch RBM hidden probability
+    with torch.no_grad():
 
-    hidden_probability = torch.sigmoid(
-        torch.matmul(x, W) + hidden_bias
-    ).detach().numpy()
+        x = torch.tensor(
+            hybrid_features,
+            dtype=torch.float32
+        )
 
-    # Classification
-    prediction = int(classifier.predict(hidden_probability)[0])
+        hidden_probability = torch.sigmoid(
+            torch.matmul(x, W) + hidden_bias
+        ).numpy()
 
-    probability = float(
-        classifier.predict_proba(hidden_probability)[0][1]
+    # Batch classification
+    predictions = classifier.predict(hidden_probability)
+
+    probabilities = (
+        classifier.predict_proba(hidden_probability)[:, 1]
     )
 
-    return {
-        "prediction": prediction,
-        "fraud_probability": probability,
-        "status": "Fraud" if prediction == 1 else "Legitimate"
-    }
+    results = []
+
+    for prediction, probability in zip(
+        predictions,
+        probabilities
+    ):
+
+        prediction = int(prediction)
+
+        results.append({
+            "prediction": prediction,
+            "fraud_probability": float(probability),
+            "status": "Fraud" if prediction == 1 else "Legitimate"
+        })
+
+    return results
+
+
+def predict_quantum_rbm(transaction_data):
+
+    return predict_quantum_rbm_batch([transaction_data])[0]
