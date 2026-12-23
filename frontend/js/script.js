@@ -1,6 +1,6 @@
 "use strict";
 
-const API_BASE = "http://127.0.0.1:8002/api";
+const API_BASE = "https://quantumsentinel-fraud-detection.onrender.com/api";
 const STORAGE_TOKEN = "quantumsentinel_token";
 const STORAGE_USER = "quantumsentinel_user";
 
