@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,9 +8,12 @@
     <link rel="stylesheet" href="css/style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
+
     <!-- AUTHENTICATION -->
     <div id="authContainer" class="auth-container">
+
         <div class="auth-brand">
             <div class="logo-icon">Q</div>
             <h1>Quantum<span>Sentinel</span></h1>
@@ -18,47 +22,159 @@
         </div>
 
         <div class="auth-card">
+
+            <!-- LOGIN PANEL -->
             <div id="loginPanel">
+
                 <h2>Welcome Back</h2>
                 <p>Sign in to access your fraud intelligence dashboard.</p>
+
                 <form id="loginForm">
+
                     <label for="loginEmail">Email Address</label>
-                    <input type="email" id="loginEmail" placeholder="Enter your email" autocomplete="username" required>
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        placeholder="Enter your email"
+                        autocomplete="username"
+                        required
+                    >
+
                     <label for="loginPassword">Password</label>
-                    <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
-                    <button type="submit" id="loginButton">Sign In</button>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="loginPassword"
+                        >Show</button>
+                    </div>
+
+                    <button type="submit" id="loginButton">
+                        Sign In
+                    </button>
+
                 </form>
+
                 <p id="loginMessage" class="auth-message" aria-live="polite"></p>
-                <p class="auth-switch">Don't have an account? <a href="#register" id="showRegister">Create Account</a></p>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <a href="#register" id="showRegister">Create Account</a>
+                </p>
+
             </div>
 
+
+            <!-- REGISTER PANEL -->
             <div id="registerPanel" class="hidden" hidden>
+
                 <h2>Create Account</h2>
                 <p>Register to start using QuantumSentinel.</p>
-                <form id="registerForm">
-                    <label for="registerName">Full Name</label>
-                    <input type="text" id="registerName" placeholder="Enter your full name" minlength="2" maxlength="100" autocomplete="name" required>
-                    <label for="registerEmail">Email Address</label>
-                    <input type="email" id="registerEmail" placeholder="Enter your email" autocomplete="email" required>
-                    <label for="registerPassword">Password</label>
-                    <input type="password" id="registerPassword" placeholder="Minimum 8 characters" minlength="8" maxlength="128" autocomplete="new-password" required>
-                    <label for="confirmPassword">Confirm Password</label>
-                    <input type="password" id="confirmPassword" placeholder="Confirm your password" minlength="8" maxlength="128" autocomplete="new-password" required>
 
-                    <button type="submit" id="registerButton">Create Account</button>
+                <form id="registerForm">
+
+                    <label for="registerName">Full Name</label>
+                    <input
+                        type="text"
+                        id="registerName"
+                        placeholder="Enter your full name"
+                        minlength="2"
+                        maxlength="100"
+                        autocomplete="name"
+                        required
+                    >
+
+                    <label for="registerEmail">Email Address</label>
+                    <input
+                        type="email"
+                        id="registerEmail"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="registerPassword">Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="registerPassword"
+                            placeholder="Minimum 8 characters"
+                            minlength="8"
+                            maxlength="128"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="registerPassword"
+                        >Show</button>
+                    </div>
+
+                    <label for="confirmPassword">Confirm Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            placeholder="Confirm your password"
+                            minlength="8"
+                            maxlength="128"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="confirmPassword"
+                        >Show</button>
+                    </div>
+
+                    <button type="submit" id="registerButton">
+                        Create Account
+                    </button>
+
                 </form>
+
                 <p id="registerMessage" class="auth-message" aria-live="polite"></p>
-                <p class="auth-switch">Already have an account? <a href="#login" id="showLogin">Sign In</a></p>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <a href="#login" id="showLogin">Sign In</a>
+                </p>
+
             </div>
+
         </div>
-        <p class="auth-footer">© 2026 QuantumSentinel | Secure Fraud Detection Platform</p>
+
+        <p class="auth-footer">
+            © 2026 QuantumSentinel | Secure Fraud Detection Platform
+        </p>
+
     </div>
+
 
     <!-- MAIN APPLICATION -->
     <div id="appContainer" class="app-container" hidden>
+
+        <!-- SIDEBAR -->
         <aside class="sidebar">
+
             <div class="logo">
                 <div class="logo-icon">Q</div>
+
                 <div>
                     <h2>Quantum<span>Sentinel</span></h2>
                     <small>FRAUD INTELLIGENCE</small>
@@ -66,117 +182,273 @@
             </div>
 
             <nav class="navigation" aria-label="Main navigation">
+
                 <p class="nav-heading">MAIN MENU</p>
-                <a href="#dashboard" data-section="dashboard" class="nav-link active"><span>▦</span> Dashboard</a>
-                <a href="#detection" data-section="detection" class="nav-link"><span>⌕</span> Fraud Detection</a>
-                <a href="#transactions" data-section="transactions" class="nav-link"><span>⇄</span> Transactions</a>
-                <a href="#uploads" data-section="uploads" class="nav-link"><span>⇧</span> File Upload</a>
+
+                <a href="#dashboard" data-section="dashboard" class="nav-link active">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="#detection" data-section="detection" class="nav-link">
+                    <span>⌕</span> Fraud Detection
+                </a>
+
+                <a href="#transactions" data-section="transactions" class="nav-link">
+                    <span>⇄</span> Transactions
+                </a>
+
+                <a href="#uploads" data-section="uploads" class="nav-link">
+                    <span>⇧</span> File Upload
+                </a>
+
 
                 <p class="nav-heading">SYSTEM</p>
-                <a href="#models" data-section="models" class="nav-link"><span>◈</span> AI Models</a>
-                <a href="#reports" data-section="reports" class="nav-link"><span>▤</span> Reports</a>
-                <a href="#about" data-section="about" class="nav-link"><span>ⓘ</span> About Project</a>
 
+                <a href="#models" data-section="models" class="nav-link">
+                    <span>◈</span> AI Models
+                </a>
+
+                <a href="#reports" data-section="reports" class="nav-link">
+                    <span>▤</span> Reports
+                </a>
+
+                <a href="#about" data-section="about" class="nav-link">
+                    <span>ⓘ</span> About Project
+                </a>
+
+
+                <!-- ADMIN NAVIGATION -->
                 <div id="adminNavigation" class="hidden" hidden>
+
                     <p class="nav-heading">ADMINISTRATION</p>
-                    <a href="#adminDashboard" data-section="adminDashboard" class="nav-link"><span>▣</span> Admin Dashboard</a>
-                    <a href="#adminUsers" data-section="adminUsers" class="nav-link"><span>♙</span> Manage Users</a>
-                    <a href="#adminActivity" data-section="adminActivity" class="nav-link"><span>◷</span> Recent Activity</a>
+
+                    <a href="#adminDashboard" data-section="adminDashboard" class="nav-link">
+                        <span>▣</span> Admin Dashboard
+                    </a>
+
+                    <a href="#adminUsers" data-section="adminUsers" class="nav-link">
+                        <span>♙</span> Manage Users
+                    </a>
+
+                    <a href="#adminActivity" data-section="adminActivity" class="nav-link">
+                        <span>◷</span> Recent Activity
+                    </a>
+
                 </div>
+
             </nav>
 
-            <div class="sidebar-footer"><div class="status-dot"></div><span>System Operational</span></div>
+            <div class="sidebar-footer">
+                <div class="status-dot"></div>
+                <span>System Operational</span>
+            </div>
+
         </aside>
 
+
+        <!-- MAIN CONTENT -->
         <main class="main-content">
+
+            <!-- TOPBAR -->
             <header class="topbar">
+
                 <div>
                     <h1>Fraud Intelligence Dashboard</h1>
                     <p>Monitor, analyze and detect suspicious transactions.</p>
                 </div>
+
                 <div class="topbar-right">
-                    <span class="live-status"><span class="status-dot"></span> LIVE SYSTEM</span>
+
+                    <span class="live-status">
+                        <span class="status-dot"></span>
+                        LIVE SYSTEM
+                    </span>
+
                     <div class="profile" id="profileInitials">QS</div>
+
                     <div class="user-info">
                         <strong id="headerUserName">User</strong>
                         <small id="headerUserRole">USER</small>
                     </div>
-                    <button type="button" id="logoutButton" class="secondary-button">Logout</button>
+
+                    <button type="button" id="logoutButton" class="secondary-button">
+                        Logout
+                    </button>
+
                 </div>
+
             </header>
 
+
+            <!-- DASHBOARD -->
             <section id="dashboard" class="content-section">
+
                 <div class="welcome-section">
+
                     <div>
                         <h2>Welcome, <span id="welcomeUserName">User</span></h2>
                         <p>AI-powered credit card transaction monitoring platform.</p>
                     </div>
+
                     <span class="date-display" id="currentDate"></span>
+
                 </div>
+
+
                 <div class="stats-grid">
-    <div class="stat-card">
-        <p>Total Transactions</p>
-        <h2 id="totalTransactions">0</h2>
-        <span>Stored transactions</span>
-    </div>
 
-    <div class="stat-card">
-        <p>Fraud Detected</p>
-        <h2 id="fraudTransactions">0</h2>
-        <span>Suspicious predictions</span>
-    </div>
+                    <div class="stat-card">
+                        <p>Total Transactions</p>
+                        <h2 id="totalTransactions">0</h2>
+                        <span>Stored transactions</span>
+                    </div>
 
-    <div class="stat-card">
-        <p>Legitimate Transactions</p>
-        <h2 id="legitimateTransactions">0</h2>
-        <span>Normal predictions</span>
-    </div>
+                    <div class="stat-card">
+                        <p>Fraud Detected</p>
+                        <h2 id="fraudTransactions">0</h2>
+                        <span>Suspicious predictions</span>
+                    </div>
 
-    <div class="stat-card">
-        <p>Needs Review</p>
-        <h2 id="needsReview">0</h2>
-        <span>Uncertain model predictions</span>
-    </div>
+                    <div class="stat-card">
+                        <p>Legitimate Transactions</p>
+                        <h2 id="legitimateTransactions">0</h2>
+                        <span>Normal predictions</span>
+                    </div>
 
-    <div class="stat-card">
-        <p>Fraud Detection Rate</p>
-        <h2 id="fraudRate">0%</h2>
-        <span>Based on classified predictions</span>
-    </div>
-</div>
+                    <div class="stat-card">
+                        <p>Needs Review</p>
+                        <h2 id="needsReview">0</h2>
+                        <span>Uncertain model predictions</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Fraud Detection Rate</p>
+                        <h2 id="fraudRate">0%</h2>
+                        <span>Based on classified predictions</span>
+                    </div>
+
+                </div>
+
             </section>
 
-            <section id="detection" class="content-section" hidden>
-                <div class="section-heading">
-                    <div><h2>Transaction Analysis</h2><p>Submit transaction features for AI-powered fraud analysis.</p></div>
-                    <span class="api-badge">AI ANALYSIS</span>
-                </div>
+
+                            <!-- FRAUD ANALYTICS -->
                 <div class="analysis-card">
-                    <form id="transactionForm">
-                        <div class="form-heading"><h3>Transaction Details</h3><p>Enter the 30 required transaction features.</p></div>
-                        <div id="featureInputs" class="feature-grid"></div>
-                        <button type="submit" id="analyzeButton">Analyze Transaction</button>
-                    </form>
-                    <div id="predictionResult" class="prediction-result" hidden>
-                        <h3>Analysis Results</h3><div id="predictionContent"></div>
+                    <div class="section-heading">
+                        <div>
+                            <h2>Fraud Analytics</h2>
+                            <p>Visual overview of transaction classifications.</p>
+                        </div>
+                    </div>
+
+                    <div class="analytics-grid">
+                        <div class="analysis-card">
+                            <h3>Fraud vs Legitimate</h3>
+                            <canvas id="fraudDistributionChart"></canvas>
+                        </div>
+
+                        <div class="analysis-card">
+                            <h3>Model-wise Predictions</h3>
+                            <canvas id="modelPerformanceChart"></canvas>
+                        </div>
                     </div>
                 </div>
+
+            </section>
+
+
+            <!-- FRAUD DETECTION -->
+
+            <!-- FRAUD DETECTION -->
+            <section id="detection" class="content-section" hidden>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Transaction Analysis</h2>
+                        <p>Submit transaction features for AI-powered fraud analysis.</p>
+                    </div>
+                    <span class="api-badge">AI ANALYSIS</span>
+                </div>
+
+                <div class="analysis-card">
+                    <form id="predictionForm">
+
+                        <h3>Transaction Features</h3>
+                        <p>Enter all 30 transaction features.</p>
+
+                        <div id="featureInputs" class="feature-grid">
+                            <label>Time
+                                <input type="number" name="Time" step="any" required>
+                            </label>
+                            <label>Amount
+                                <input type="number" name="Amount" step="any" required>
+                            </label>
+                            <label>V1 <input type="number" name="V1" step="any" required></label>
+                            <label>V2 <input type="number" name="V2" step="any" required></label>
+                            <label>V3 <input type="number" name="V3" step="any" required></label>
+                            <label>V4 <input type="number" name="V4" step="any" required></label>
+                            <label>V5 <input type="number" name="V5" step="any" required></label>
+                            <label>V6 <input type="number" name="V6" step="any" required></label>
+                            <label>V7 <input type="number" name="V7" step="any" required></label>
+                            <label>V8 <input type="number" name="V8" step="any" required></label>
+                            <label>V9 <input type="number" name="V9" step="any" required></label>
+                            <label>V10 <input type="number" name="V10" step="any" required></label>
+                            <label>V11 <input type="number" name="V11" step="any" required></label>
+                            <label>V12 <input type="number" name="V12" step="any" required></label>
+                            <label>V13 <input type="number" name="V13" step="any" required></label>
+                            <label>V14 <input type="number" name="V14" step="any" required></label>
+                            <label>V15 <input type="number" name="V15" step="any" required></label>
+                            <label>V16 <input type="number" name="V16" step="any" required></label>
+                            <label>V17 <input type="number" name="V17" step="any" required></label>
+                            <label>V18 <input type="number" name="V18" step="any" required></label>
+                            <label>V19 <input type="number" name="V19" step="any" required></label>
+                            <label>V20 <input type="number" name="V20" step="any" required></label>
+                            <label>V21 <input type="number" name="V21" step="any" required></label>
+                            <label>V22 <input type="number" name="V22" step="any" required></label>
+                            <label>V23 <input type="number" name="V23" step="any" required></label>
+                            <label>V24 <input type="number" name="V24" step="any" required></label>
+                            <label>V25 <input type="number" name="V25" step="any" required></label>
+                            <label>V26 <input type="number" name="V26" step="any" required></label>
+                            <label>V27 <input type="number" name="V27" step="any" required></label>
+                            <label>V28 <input type="number" name="V28" step="any" required></label>
+                        </div>
+
+                        <button type="submit" id="analyzeButton">
+                            Analyze Transaction
+                        </button>
+
+                    </form>
+
+                    <div id="predictionResult" class="prediction-result" hidden>
+                        <div id="predictionContent"></div>
+                    </div>
+                </div>
+
             </section>
 
             <!-- TRANSACTIONS SECTION -->
+
+
+            <!-- TRANSACTIONS SECTION -->
             <section id="transactions" class="content-section" hidden>
+
                 <div class="section-heading">
+
                     <div>
                         <h2>Recent Transactions</h2>
                         <p>Your transaction records and model predictions.</p>
                     </div>
+
                     <button type="button" id="refreshTransactions" class="secondary-button">
                         Refresh
                     </button>
+
                 </div>
+
 
                 <!-- SEARCH AND FILTER -->
                 <div class="transaction-controls">
+
                     <input
                         type="search"
                         id="transactionSearch"
@@ -189,18 +461,24 @@
                         <option value="legitimate">Legitimate</option>
                         <option value="needs-review">Needs Review</option>
                     </select>
+
                     <select id="transactionSort">
-    <option value="newest">Newest First</option>
-    <option value="oldest">Oldest First</option>
-    <option value="highest">Highest Amount</option>
-    <option value="lowest">Lowest Amount</option>
-</select>
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="highest">Highest Amount</option>
+                        <option value="lowest">Lowest Amount</option>
+                    </select>
+
                     <span id="transactionCount"></span>
+
                 </div>
+
 
                 <!-- TRANSACTION TABLE -->
                 <div class="table-container">
+
                     <table>
+
                         <thead>
                             <tr>
                                 <th>Transaction ID</th>
@@ -221,12 +499,17 @@
                                 <td colspan="10">Loading transactions...</td>
                             </tr>
                         </tbody>
+
                     </table>
+
                 </div>
+
 
                 <!-- TRANSACTION INVESTIGATION PANEL -->
                 <div id="transactionDetails" class="analysis-card" hidden>
+
                     <div class="section-heading">
+
                         <div>
                             <h2>Transaction Investigation</h2>
                             <p>Detailed analysis of the selected transaction.</p>
@@ -239,15 +522,19 @@
                         >
                             Close
                         </button>
+
                     </div>
 
                     <div id="transactionDetailsContent"></div>
+
                 </div>
+
             </section>
 
 
             <!-- UPLOADS SECTION -->
             <section id="uploads" class="content-section" hidden>
+
                 <div class="section-heading">
                     <div>
                         <h2>Batch Transaction Analysis</h2>
@@ -255,8 +542,11 @@
                     </div>
                 </div>
 
+
                 <div class="analysis-card">
+
                     <form id="uploadForm">
+
                         <div class="form-heading">
                             <h3>Upload Transaction Dataset</h3>
                             <p>
@@ -279,13 +569,17 @@
                         <button type="submit" id="uploadButton">
                             Upload Dataset
                         </button>
+
                     </form>
+
 
                     <div id="uploadMessage" class="prediction-result" hidden>
                         <div id="uploadContent"></div>
                     </div>
 
+
                     <div id="batchAnalysisArea" hidden>
+
                         <h3>Batch Analysis</h3>
                         <p id="uploadSummary"></p>
 
@@ -296,13 +590,17 @@
                         <div id="batchResult" class="prediction-result" hidden>
                             <div id="batchResultContent"></div>
                         </div>
+
                     </div>
+
                 </div>
+
             </section>
 
 
             <!-- AI MODELS SECTION -->
             <section id="models" class="content-section" hidden>
+
                 <div class="section-heading">
                     <div>
                         <h2>AI Model Architecture</h2>
@@ -310,7 +608,9 @@
                     </div>
                 </div>
 
+
                 <div class="models-grid">
+
                     <div class="model-card">
                         <h3>Random Forest</h3>
                         <p>Ensemble learning model for transaction classification.</p>
@@ -334,12 +634,15 @@
                         <p>Hybrid quantum feature processing with an RBM classifier.</p>
                         <span>HYBRID QUANTUM ML</span>
                     </div>
+
                 </div>
+
             </section>
 
 
             <!-- REPORTS SECTION -->
             <section id="reports" class="content-section" hidden>
+
                 <div class="section-heading">
                     <div>
                         <h2>Analysis Reports</h2>
@@ -347,10 +650,13 @@
                     </div>
                 </div>
 
+
                 <div class="models-grid">
+
                     <div class="model-card">
                         <h3>CSV Report</h3>
                         <p>Export transaction predictions in spreadsheet format.</p>
+
                         <button
                             type="button"
                             class="secondary-button report-button"
@@ -363,6 +669,7 @@
                     <div class="model-card">
                         <h3>JSON Report</h3>
                         <p>Export structured transaction analysis data.</p>
+
                         <button
                             type="button"
                             class="secondary-button report-button"
@@ -371,14 +678,17 @@
                             Download JSON
                         </button>
                     </div>
+
                 </div>
 
                 <p id="reportMessage" class="auth-message" aria-live="polite"></p>
+
             </section>
 
 
             <!-- ADMIN DASHBOARD SECTION -->
             <section id="adminDashboard" class="content-section" hidden>
+
                 <div class="section-heading">
                     <div>
                         <h2>Administrator Dashboard</h2>
@@ -386,7 +696,9 @@
                     </div>
                 </div>
 
+
                 <div class="stats-grid">
+
                     <div class="stat-card">
                         <p>Total Users</p>
                         <h2 id="adminTotalUsers">0</h2>
@@ -410,27 +722,39 @@
                         <h2 id="adminTotalAnalyses">0</h2>
                         <span>Analysis records</span>
                     </div>
+
                 </div>
 
                 <p id="adminMessage" class="auth-message" aria-live="polite"></p>
+
             </section>
 
 
             <!-- ADMIN USERS SECTION -->
             <section id="adminUsers" class="content-section" hidden>
+
                 <div class="section-heading">
+
                     <div>
                         <h2>User Management</h2>
                         <p>View registered platform accounts.</p>
                     </div>
 
-                    <button type="button" id="refreshUsersButton" class="secondary-button">
+                    <button
+                        type="button"
+                        id="refreshUsersButton"
+                        class="secondary-button"
+                    >
                         Refresh Users
                     </button>
+
                 </div>
 
+
                 <div class="table-container">
+
                     <table>
+
                         <thead>
                             <tr>
                                 <th>Name</th>
@@ -446,26 +770,39 @@
                                 <td colspan="5">Loading users...</td>
                             </tr>
                         </tbody>
+
                     </table>
+
                 </div>
+
             </section>
 
 
             <!-- ADMIN ACTIVITY SECTION -->
             <section id="adminActivity" class="content-section" hidden>
+
                 <div class="section-heading">
+
                     <div>
                         <h2>Recent Platform Activity</h2>
                         <p>Monitor recent account and platform activity.</p>
                     </div>
 
-                    <button type="button" id="refreshActivityButton" class="secondary-button">
+                    <button
+                        type="button"
+                        id="refreshActivityButton"
+                        class="secondary-button"
+                    >
                         Refresh Activity
                     </button>
+
                 </div>
 
+
                 <div class="table-container">
+
                     <table>
+
                         <thead>
                             <tr>
                                 <th>User</th>
@@ -481,14 +818,19 @@
                                 <td colspan="5">Loading activity...</td>
                             </tr>
                         </tbody>
+
                     </table>
+
                 </div>
+
             </section>
 
 
             <!-- ABOUT SECTION -->
             <section id="about" class="content-section" hidden>
+
                 <div class="section-heading">
+
                     <div>
                         <h2>About QuantumSentinel</h2>
                         <p>
@@ -496,9 +838,12 @@
                             Restricted Boltzmann Machines.
                         </p>
                     </div>
+
                 </div>
 
+
                 <div class="analysis-card">
+
                     <h3>Detect. Analyze. Protect.</h3>
 
                     <p>
@@ -512,7 +857,9 @@
                         experimental quantum-assisted approaches to support
                         transaction analysis.
                     </p>
+
                 </div>
+
             </section>
 
 
@@ -521,9 +868,13 @@
                 QuantumSentinel | AI-Powered Fraud Intelligence
             </footer>
 
-            
         </main>
+
     </div>
+
+
+    <!-- JAVASCRIPT -->
     <script src="js/script.js"></script>
+
 </body>
 </html>

@@ -7,7 +7,8 @@ from pydantic import BaseModel, Field
 
 from database.connection import (
     users_collection,
-    login_activity_collection
+    login_activity_collection,
+    email_approval_tokens_collection
 )
 
 from auth.security import (
@@ -16,6 +17,10 @@ from auth.security import (
     create_access_token
 )
 
+from app.email_approval_routes import create_email_approval_links
+from app.email_service import send_admin_approval_email
+
+
 router = APIRouter()
 
 
@@ -23,12 +28,17 @@ class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=100)
     email: str = Field(min_length=5, max_length=150)
     password: str = Field(min_length=8, max_length=128)
+    confirm_password: str = Field(min_length=8, max_length=128)
 
 
 class LoginRequest(BaseModel):
     email: str
     password: str
 
+
+# ==========================================
+# USER REGISTRATION
+# ==========================================
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register_user(request: RegisterRequest):
@@ -48,7 +58,15 @@ def register_user(request: RegisterRequest):
             detail="Please enter a valid email address."
         )
 
-    existing_user = users_collection.find_one({"email": email})
+    if request.password != request.confirm_password:
+        raise HTTPException(
+            status_code=400,
+            detail="Passwords do not match."
+        )
+
+    existing_user = users_collection.find_one({
+        "email": email
+    })
 
     if existing_user:
         raise HTTPException(
@@ -61,7 +79,8 @@ def register_user(request: RegisterRequest):
         "email": email,
         "password_hash": hash_password(request.password),
         "role": "user",
-        "is_active": True,
+        "is_active": False,
+        "approval_status": "pending",
         "created_at": datetime.now(timezone.utc)
     }
 
@@ -69,25 +88,69 @@ def register_user(request: RegisterRequest):
 
     user_id = str(result.inserted_id)
 
-    token = create_access_token({
-        "sub": user_id,
-        "email": email,
-        "role": "user"
-    })
+    try:
+
+        # Generate secure Gmail approval links
+        links = create_email_approval_links(
+            user_id,
+            full_name,
+            email
+        )
+
+        # Send approval request to administrator
+        send_admin_approval_email(
+            full_name,
+            email,
+            links["approved"],
+            links["rejected"]
+        )
+
+    except Exception as error:
+
+        print(
+            "Admin approval email failed:",
+            error
+        )
+
+        # Remove generated approval tokens
+        email_approval_tokens_collection.delete_many({
+            "user_id": user_id
+        })
+
+        # Remove incomplete registration
+        users_collection.delete_one({
+            "_id": result.inserted_id
+        })
+
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Registration could not be completed because "
+                "the admin notification email failed. "
+                "Please try again later."
+            )
+        )
 
     return {
         "status": "success",
-        "message": "Account created successfully.",
-        "access_token": token,
-        "token_type": "bearer",
+        "message": (
+            "Registration submitted successfully. "
+            "Your account is awaiting admin approval. "
+            "Please wait for an email notification."
+        ),
         "user": {
             "user_id": user_id,
             "full_name": full_name,
             "email": email,
-            "role": "user"
+            "role": "user",
+            "approval_status": "pending"
         }
     }
 
+
+# ==========================================
+# USER LOGIN
+# ==========================================
 
 @router.post("/login")
 def login_user(
@@ -97,7 +160,9 @@ def login_user(
 
     email = request.email.strip().lower()
 
-    user = users_collection.find_one({"email": email})
+    user = users_collection.find_one({
+        "email": email
+    })
 
     if (
         not user
@@ -119,6 +184,15 @@ def login_user(
 
     user_id = str(user["_id"])
     role = user.get("role", "user")
+
+    if (
+        role != "admin"
+        and user.get("approval_status", "approved") != "approved"
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Your account is awaiting admin approval."
+        )
 
     token = create_access_token({
         "sub": user_id,

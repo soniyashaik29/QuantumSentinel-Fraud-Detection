@@ -27,7 +27,7 @@ users_collection = database["users"]
 uploads_collection = database["uploads"]
 analysis_history_collection = database["analysis_history"]
 login_activity_collection = database["login_activity"]
-
+email_approval_tokens_collection = database["email_approval_tokens"]
 
 def test_connection():
     try:

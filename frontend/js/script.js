@@ -1,6 +1,6 @@
 "use strict";
 
-const API_BASE = "http://127.0.0.1:8002/api";
+const API_BASE = "https://quantumsentinel-fraud-detection.onrender.com/api";
 const STORAGE_TOKEN = "quantumsentinel_token";
 const STORAGE_USER = "quantumsentinel_user";
 
@@ -75,8 +75,12 @@ async function apiRequest(path, options = {}) {
     try {
         response = await fetch(`${API_BASE}${path}`, { ...options, headers });
     } catch (error) {
-        throw new Error("Cannot connect to the backend. Make sure FastAPI is running on port 8001.");
-    }
+    console.error("Backend connection error:", error);
+
+    throw new Error(
+        "Unable to connect to QuantumSentinel backend. Please check your internet connection or try again."
+    );
+}
 
     const contentType = response.headers.get("content-type") || "";
     let data;
@@ -161,6 +165,8 @@ async function handleLogin(event) {
     }
 }
 
+
+
 async function handleRegister(event) {
     event.preventDefault();
     clearMessage("registerMessage");
@@ -168,35 +174,71 @@ async function handleRegister(event) {
     const full_name = $("registerName").value.trim();
     const email = $("registerEmail").value.trim();
     const password = $("registerPassword").value;
+    const confirm_password = $("confirmPassword").value;
 
     if (full_name.length < 2) {
         showMessage("registerMessage", "Please enter your full name.");
         return;
     }
-    if (!email || !password) {
+
+    if (!email || !password || !confirm_password) {
         showMessage("registerMessage", "Please complete all fields.");
         return;
     }
+
     if (password.length < 8) {
         showMessage("registerMessage", "Password must contain at least 8 characters.");
         return;
     }
 
+    if (password !== confirm_password) {
+        showMessage("registerMessage", "Passwords do not match.");
+        return;
+    }
+
     const button = $("registerButton");
     setLoading(button, true, "Creating account...");
+
     try {
-        const data = await apiRequest("/auth/register", {
+        await apiRequest("/auth/register", {
             method: "POST",
-            body: JSON.stringify({ full_name, email, password })
+            body: JSON.stringify({
+                full_name,
+                email,
+                password,
+                confirm_password
+            })
         });
-        saveSession(data);
-        showAppScreen();
+
+        // Clear any existing login session.
+        authToken = null;
+        currentUser = null;
+        transactionData = [];
+        batchData = null;
+
+        localStorage.removeItem(STORAGE_TOKEN);
+        localStorage.removeItem(STORAGE_USER);
+
+        // Keep the user on the registration screen.
+        showAuthScreen();
+        showRegisterPanel();
+
+        $("registerForm").reset();
+
+        // Always display the admin approval message.
+        showMessage(
+            "registerMessage",
+            "Account created successfully! Your account is waiting for admin approval. You can log in only after the administrator approves your account.",
+            "success"
+        );
+
     } catch (error) {
         showMessage("registerMessage", error.message);
     } finally {
         setLoading(button, false);
     }
 }
+
 
 function logout() {
     authToken = null;
@@ -474,14 +516,28 @@ function renderTransactionTable(transactions) {
 
 async function loadTransactions() {
     if (!authToken) return;
+
     try {
         const data = await apiRequest("/users/transactions");
+
         transactionData = getTransactionRows(data);
-        renderTransactionTable(transactionData);
+
+        filterTransactions();
+
+        renderAnalyticsCharts(transactionData);
+
     } catch (error) {
         console.error("Transaction history loading failed:", error);
+
         if ($("transactionTable")) {
-            $("transactionTable").innerHTML = `<tr><td colspan="6">Unable to load transactions. See browser console for details.</td></tr>`;
+            $("transactionTable").innerHTML = `
+                <tr>
+                    <td colspan="10">
+                        Unable to load transactions:
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
         }
     }
 }
@@ -691,7 +747,8 @@ function getModelOutcome(predictions, keys) {
             ? raw
             : { prediction: raw };
 
-        const value = result.result ??
+        const value =
+            result.result ??
             result.label_text ??
             result.label ??
             result.prediction ??
@@ -704,31 +761,42 @@ function getModelOutcome(predictions, keys) {
         let fraud = null;
 
         if (
-            Number(value) === 1 ||
+            normalized === "1" ||
+            normalized === "1.0" ||
             normalized === "fraud" ||
-            normalized.includes("fraudulent")
+            normalized === "fraudulent"
         ) {
             fraud = true;
         } else if (
-            Number(value) === 0 ||
+            normalized === "0" ||
+            normalized === "0.0" ||
             normalized === "legitimate" ||
             normalized === "normal" ||
-            normalized.includes("non-fraud")
+            normalized === "non-fraud" ||
+            normalized === "non-fraudulent"
         ) {
             fraud = false;
         }
 
         if (fraud === null) continue;
 
-        const probability = Number(
-            result.fraud_probability ?? result.probability
-        );
+        const probabilityValue =
+            result.fraud_probability ??
+            result.probability;
+
+        const probability =
+            probabilityValue === undefined ||
+            probabilityValue === null ||
+            probabilityValue === ""
+                ? null
+                : Number(probabilityValue);
 
         return {
             label: fraud ? "Fraud" : "Legitimate",
             fraud,
             probability: Number.isFinite(probability) &&
-                probability >= 0 && probability <= 1
+                probability >= 0 &&
+                probability <= 1
                 ? probability
                 : null,
             raw
@@ -737,6 +805,7 @@ function getModelOutcome(predictions, keys) {
 
     return null;
 }
+
 
 const TRANSACTION_MODELS = [
     {
@@ -752,8 +821,13 @@ const TRANSACTION_MODELS = [
         keys: ["classical_rbm", "Classical RBM", "rbm"]
     },
     {
-        name: "Quantum RBM",
-        keys: ["quantum_rbm", "Quantum RBM", "quantum_assisted_rbm"]
+        name: "Quantum-Assisted RBM",
+        keys: [
+            "quantum_rbm",
+            "Quantum RBM",
+            "quantum_assisted_rbm",
+            "Quantum-Assisted RBM"
+        ]
     }
 ];
 
@@ -768,10 +842,6 @@ function getOverallResult(predictions) {
     const outcomes = getAllModelOutcomes(predictions)
         .map(item => item.outcome)
         .filter(Boolean);
-
-    if (outcomes.length !== 4) {
-        return "Needs Review";
-    }
 
     const fraudVotes = outcomes.filter(item => item.fraud).length;
     const legitimateVotes = outcomes.filter(item => !item.fraud).length;
@@ -798,7 +868,107 @@ function getFraudProbability(predictions) {
 
     return probabilities.length ? Math.max(...probabilities) : null;
 }
+// ===============================
+// FRAUD ANALYTICS CHARTS
+// ===============================
 
+let fraudDistributionChart = null;
+let modelPerformanceChart = null;
+
+function renderAnalyticsCharts(transactions = transactionData) {
+    if (typeof Chart === "undefined") return;
+
+    const fraudCanvas = $("fraudDistributionChart");
+    const modelCanvas = $("modelPerformanceChart");
+
+    if (!fraudCanvas || !modelCanvas) return;
+
+    let fraudCount = 0;
+    let legitimateCount = 0;
+    let reviewCount = 0;
+
+    const modelCounts = {
+        "Random Forest": { fraud: 0, legitimate: 0 },
+        "XGBoost": { fraud: 0, legitimate: 0 },
+        "Classical RBM": { fraud: 0, legitimate: 0 },
+        "Quantum-Assisted RBM": { fraud: 0, legitimate: 0 }
+    };
+
+    transactions.forEach(transaction => {
+        const predictions =
+            transaction.predictions ||
+            transaction.model_predictions ||
+            transaction;
+
+        const result = getOverallResult(predictions);
+
+        if (result === "Fraud") fraudCount++;
+        else if (result === "Legitimate") legitimateCount++;
+        else reviewCount++;
+
+        getAllModelOutcomes(predictions).forEach(model => {
+            if (!model.outcome) return;
+
+            if (modelCounts[model.name]) {
+                if (model.outcome.fraud) {
+                    modelCounts[model.name].fraud++;
+                } else {
+                    modelCounts[model.name].legitimate++;
+                }
+            }
+        });
+    });
+
+    if (fraudDistributionChart) {
+        fraudDistributionChart.destroy();
+    }
+
+    fraudDistributionChart = new Chart(fraudCanvas, {
+        type: "doughnut",
+        data: {
+            labels: ["Fraud", "Legitimate", "Needs Review"],
+            datasets: [{
+                data: [fraudCount, legitimateCount, reviewCount],
+                backgroundColor: ["#ef4444", "#22c55e", "#f59e0b"],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    if (modelPerformanceChart) {
+        modelPerformanceChart.destroy();
+    }
+
+    modelPerformanceChart = new Chart(modelCanvas, {
+        type: "bar",
+        data: {
+            labels: Object.keys(modelCounts),
+            datasets: [
+                {
+                    label: "Fraud",
+                    data: Object.values(modelCounts).map(item => item.fraud),
+                    backgroundColor: "#ef4444"
+                },
+                {
+                    label: "Legitimate",
+                    data: Object.values(modelCounts).map(item => item.legitimate),
+                    backgroundColor: "#22c55e"
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+}
 function getRiskLevel(predictions) {
     const probability = getFraudProbability(predictions);
 
@@ -1322,7 +1492,19 @@ function setupEventListeners() {
     // 2. Authentication
     $("loginForm")?.addEventListener("submit", handleLogin);
     $("registerForm")?.addEventListener("submit", handleRegister);
+    // Show / Hide Password
+document.querySelectorAll(".toggle-password").forEach(button => {
+    button.addEventListener("click", () => {
+        const input = $(button.dataset.target);
 
+        if (!input) return;
+
+        const isPassword = input.type === "password";
+
+        input.type = isPassword ? "text" : "password";
+        button.textContent = isPassword ? "Hide" : "Show";
+    });
+});
     document.addEventListener("click", event => {
         const registerLink = event.target.closest("#showRegister");
         const loginLink = event.target.closest("#showLogin");
@@ -1341,7 +1523,7 @@ function setupEventListeners() {
 
     // 3. Main application
     $("logoutButton")?.addEventListener("click", logout);
-    $("transactionForm")?.addEventListener("submit", handlePrediction);
+    $("predictionForm")?.addEventListener("submit", handlePrediction);
 
     // 4. Transaction investigation
     $("refreshTransactions")?.addEventListener("click", loadTransactions);

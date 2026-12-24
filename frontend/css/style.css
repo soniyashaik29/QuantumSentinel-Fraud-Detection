@@ -320,3 +320,57 @@ footer { margin-top: 55px; padding: 20px 0; border-top: 1px solid var(--border);
         grid-template-columns: 1fr;
     }
 }
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-wrapper input {
+    width: 100%;
+    padding-right: 65px;
+}
+
+.password-wrapper .toggle-password {
+    position: absolute;
+    right: 10px;
+    width: auto;
+    padding: 6px 10px;
+    margin: 0;
+    background: transparent;
+    color: #38bdf8;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.password-wrapper .toggle-password:hover {
+    color: #ffffff;
+}
+
+/* FRAUD ANALYTICS */
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.analytics-grid .analysis-card {
+    min-width: 0;
+    margin: 0;
+}
+
+.analytics-grid canvas {
+    width: 100% !important;
+    max-height: 300px;
+}
+
+@media (max-width: 768px) {
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
