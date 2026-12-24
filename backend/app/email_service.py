@@ -1,50 +1,84 @@
 
 import os
-import smtplib
 import html
+import json
+import urllib.request
+import urllib.error
 
-from email.message import EmailMessage
 from dotenv import load_dotenv
 from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
 load_dotenv(PROJECT_ROOT / "backend" / ".env")
 
-SMTP_EMAIL = os.getenv("SMTP_EMAIL")
-SMTP_APP_PASSWORD = os.getenv("SMTP_APP_PASSWORD")
+BREVO_API_KEY = os.getenv("BREVO_API_KEY")
+SENDER_EMAIL = os.getenv("SMTP_EMAIL")
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL")
+
+SENDER_NAME = "QuantumSentinel"
 
 
 def send_email(to_email, subject, body, html_body=None):
 
-    if not SMTP_EMAIL or not SMTP_APP_PASSWORD:
-        raise ValueError("Gmail SMTP credentials are missing.")
+    if not BREVO_API_KEY:
+        raise ValueError("Brevo API key is missing.")
+
+    if not SENDER_EMAIL:
+        raise ValueError("Brevo sender email is missing.")
 
     if not to_email:
         raise ValueError("Recipient email address is missing.")
 
-    message = EmailMessage()
-
-    message["Subject"] = subject
-    message["From"] = SMTP_EMAIL
-    message["To"] = to_email
-
-    message.set_content(body)
+    payload = {
+        "sender": {
+            "name": SENDER_NAME,
+            "email": SENDER_EMAIL
+        },
+        "to": [
+            {
+                "email": to_email
+            }
+        ],
+        "subject": subject,
+        "textContent": body
+    }
 
     if html_body:
-        message.add_alternative(
-            html_body,
-            subtype="html"
-        )
+        payload["htmlContent"] = html_body
 
-    with smtplib.SMTP("smtp.gmail.com", 587) as server:
-        server.starttls()
-        server.login(SMTP_EMAIL, SMTP_APP_PASSWORD)
-        server.send_message(message)
+    data = json.dumps(payload).encode("utf-8")
 
-    return True
+    request = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=data,
+        headers={
+            "accept": "application/json",
+            "api-key": BREVO_API_KEY,
+            "content-type": "application/json"
+        },
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            if response.status not in (200, 201, 202):
+                raise RuntimeError(
+                    f"Brevo email failed with status {response.status}"
+                )
+
+        return True
+
+    except urllib.error.HTTPError as error:
+        error_details = error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(
+            f"Brevo API error ({error.code}): {error_details}"
+        ) from error
+
+    except urllib.error.URLError as error:
+        raise RuntimeError(
+            f"Brevo connection failed: {error.reason}"
+        ) from error
 
 
 # ==========================================
@@ -98,7 +132,6 @@ QuantumSentinel Account Management System
         background-color:#f1f5f9;
         font-family:Arial,sans-serif;
     ">
-
         <div style="
             max-width:550px;
             margin:auto;
@@ -107,36 +140,26 @@ QuantumSentinel Account Management System
             overflow:hidden;
             border:1px solid #e2e8f0;
         ">
-
             <div style="
                 background:#101827;
                 padding:25px;
                 text-align:center;
             ">
-                <h2 style="
-                    color:#ffffff;
-                    margin:0;
-                ">
+                <h2 style="color:#ffffff;margin:0;">
                     QuantumSentinel
                 </h2>
-
-                <p style="
-                    color:#93c5fd;
-                    margin:8px 0 0;
-                ">
+                <p style="color:#93c5fd;margin:8px 0 0;">
                     AI-Powered Fraud Intelligence
                 </p>
             </div>
 
             <div style="padding:30px;">
-
                 <h2 style="color:#1e293b;">
                     New Account Registration
                 </h2>
 
                 <p style="color:#475569;line-height:1.6;">
-                    Hello Administrator,
-                    <br><br>
+                    Hello Administrator,<br><br>
                     A new user has registered on QuantumSentinel
                     and is awaiting your approval.
                 </p>
@@ -148,11 +171,9 @@ QuantumSentinel Account Management System
                     padding:18px;
                     margin:22px 0;
                 ">
-
                     <p style="margin:5px 0;color:#334155;">
                         <strong>User Name:</strong> {safe_name}
                     </p>
-
                     <p style="
                         margin:12px 0 5px;
                         color:#334155;
@@ -160,7 +181,6 @@ QuantumSentinel Account Management System
                     ">
                         <strong>Email:</strong> {safe_email}
                     </p>
-
                 </div>
 
                 <p style="
@@ -171,16 +191,13 @@ QuantumSentinel Account Management System
                     Review this registration:
                 </p>
 
-                <table
-                    role="presentation"
-                    width="100%"
-                    cellspacing="0"
-                    cellpadding="0"
-                >
+                <table role="presentation"
+                       width="100%"
+                       cellspacing="0"
+                       cellpadding="0">
                     <tr>
                         <td width="50%" align="center"
                             style="padding-right:6px;">
-
                             <a href="{safe_approve_url}"
                                style="
                                    display:block;
@@ -194,12 +211,10 @@ QuantumSentinel Account Management System
                                ">
                                 ✓ APPROVE
                             </a>
-
                         </td>
 
                         <td width="50%" align="center"
                             style="padding-left:6px;">
-
                             <a href="{safe_reject_url}"
                                style="
                                    display:block;
@@ -213,7 +228,6 @@ QuantumSentinel Account Management System
                                ">
                                 ✕ REJECT
                             </a>
-
                         </td>
                     </tr>
                 </table>
@@ -247,10 +261,8 @@ QuantumSentinel Account Management System
                     Best regards,<br>
                     QuantumSentinel Account Management System
                 </p>
-
             </div>
         </div>
-
     </body>
     </html>
     """
