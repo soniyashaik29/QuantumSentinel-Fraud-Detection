@@ -1,151 +1,270 @@
-# 🛡️ QuantumSentinel – AI-Powered Fraud Detection System
+# QuantumSentinel – AI-Powered Fraud Detection System
 
-**An intelligent fraud detection platform that combines Machine Learning and Quantum-Assisted Machine Learning to identify suspicious financial transactions.**
+**Detect. Analyze. Protect.**
 
-<p align="center">
-  <strong>Live Application:</strong>
-  <a href="https://quantumsentinel-fraud-detection-frontend.onrender.com">QuantumSentinel</a>
-</p>
+🚀 Live Demo
+
+Try the deployed application:
+
+🔗 QuantumSentinel – Live Demo
+
+Backend API:
+https://quantumsentinel-fraud-detection.onrender.com
+
+Swagger API Documentation:
+https://quantumsentinel-fraud-detection.onrender.com/docs
+
+GitHub Repository:
+QuantumSentinel-Fraud-Detection
+
+QuantumSentinel is an AI-powered fraud detection platform designed to identify potentially fraudulent financial transactions using multiple machine-learning and quantum-assisted models.
+
+The platform provides user authentication, administrator-controlled account approval, transaction dataset uploads, fraud analysis, historical records, and downloadable reports through an interactive dashboard.
+
 
 ---
 
-## 🚀 Project Overview
+## Project Overview
 
-QuantumSentinel is a web-based fraud detection and analysis platform designed to identify potentially fraudulent financial transactions using multiple machine learning models.
+QuantumSentinel aims to make financial fraud detection more accessible through an integrated platform that combines traditional machine learning with quantum-assisted machine-learning techniques.
 
-The system allows users to upload transaction datasets, analyze transactions using different models, view prediction results, monitor fraud statistics, and download analysis reports.
+Users can register, wait for administrator approval, log in, upload transaction datasets, analyze transactions, and view fraud detection results.
 
-It combines traditional machine learning techniques with quantum-assisted machine learning to explore intelligent fraud detection approaches.
+## Key Features
 
-## ✨ Key Features
+### 1. User Authentication
+- User registration and login.
+- Password confirmation during registration.
+- Secure authentication using JWT.
+- User-specific access to dashboard and transaction history.
+- Accounts remain pending until administrator approval.
 
-- **User Authentication:** Secure user registration and login.
-- **Dataset Upload:** Upload transaction datasets for batch analysis.
-- **Multiple ML Models:** Fraud detection using Random Forest and XGBoost.
-- **Quantum-Assisted Detection:** Classical RBM and Quantum-Assisted RBM analysis.
-- **Fraud Analytics Dashboard:** View transaction statistics and fraud detection results.
-- **Transaction Management:** Search, filter, and review analyzed transactions.
-- **Analysis History:** Maintain user-specific upload and analysis records.
-- **Report Generation:** Download analysis reports in CSV and JSON formats.
-- **Admin APIs:** Administrative dashboard and user-management endpoints.
-- **Cloud Deployment:** Backend and frontend deployed using Render.
+### 2. Admin Approval System
+- New registrations require administrator approval.
+- Admin receives an email notification for new registrations.
+- Separate Approve and Reject links.
+- Confirmation required before applying an approval decision.
+- Approval links use secure, expiring, single-use tokens.
+- Users receive email notifications about approval or rejection.
+- Login is restricted until account approval.
 
-## 🧠 Machine Learning Models
+### 3. Email Notification System
+- Integrated Brevo Transactional Email API.
+- Administrator registration notifications.
+- User approval and rejection notifications.
+- HTML-based email templates with approval actions.
+
+### 4. Dataset Upload and Validation
+- Upload transaction datasets for analysis.
+- Validate uploaded transaction records.
+- Display total rows, valid rows, and invalid rows.
+- Preview invalid records.
+- Maintain upload information and analysis history.
+
+### 5. Multiple Fraud Detection Models
+
+The project incorporates multiple approaches:
+
+- Random Forest
+- XGBoost
+- Classical Restricted Boltzmann Machine (RBM)
+- Quantum-Assisted Restricted Boltzmann Machine
+
+The system compares model predictions to provide a combined fraud assessment.
+
+### 6. Fraud Analysis Dashboard
+- Interactive dashboard.
+- Transaction and fraud statistics.
+- Model-wise prediction results.
+- Fraud and legitimate transaction classification.
+- User-specific transaction history.
+
+### 7. Reports
+- Downloadable CSV reports.
+- Downloadable JSON reports.
+- Transaction-level prediction information.
+- Fraud probability and model prediction details.
+
+### 8. Admin Dashboard
+- Administrator dashboard endpoints.
+- User management endpoints.
+- Recent activity endpoints.
+- Administrator-only access restrictions.
+
+---
+
+## Technology Stack
+
+| Component | Technologies |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| Dashboard Visualization | Chart.js |
+| Backend | Python, FastAPI |
+| Database | MongoDB Atlas |
+| Authentication | JWT, password hashing |
+| Machine Learning | Scikit-learn, XGBoost |
+| Deep Learning | PyTorch |
+| Quantum Computing | PennyLane |
+| Data Processing | Pandas, NumPy |
+| Email Service | Brevo Transactional API |
+| API Testing | Swagger UI |
+| Deployment | Render |
+| Version Control | Git and GitHub |
+
+---
+
+## System Architecture
+
+```text
+                 USER
+                  |
+                  v
+          QUANTUMSENTINEL
+             FRONTEND
+          HTML / CSS / JS
+                  |
+                  v
+           FASTAPI BACKEND
+                  |
+       +----------+----------+
+       |          |          |
+       v          v          v
+    AUTH       UPLOAD      ADMIN
+   MODULE      MODULE      MODULE
+       |          |          |
+       +----------+----------+
+                  |
+                  v
+          MONGODB ATLAS
+                  |
+                  v
+          FRAUD DETECTION
+              ENGINE
+                  |
+       +----------+----------+
+       |          |          |
+       v          v          v
+      RF       XGBOOST      RBM
+                             |
+                             v
+                     QUANTUM RBM
+                  |
+                  v
+          ANALYSIS RESULTS
+                  |
+          +-------+-------+
+          |               |
+          v               v
+       DASHBOARD       REPORTS
+                       CSV / JSON
+
+       BREVO EMAIL SERVICE
+       Admin and User Emails
+```
+
+## Machine Learning Models
+
+The system uses multiple models to analyze transaction patterns.
 
 | Model | Purpose |
 |---|---|
-| Random Forest | Traditional classification |
-| XGBoost | Gradient boosting classification |
-| Classical RBM | Restricted Boltzmann Machine |
-| Quantum-Assisted RBM | Quantum-assisted machine learning |
+| Random Forest | Classification of fraudulent transactions |
+| XGBoost | Gradient-boosted fraud classification |
+| Classical RBM | Neural-network-based transaction analysis |
+| Quantum-Assisted RBM | Quantum-assisted fraud classification |
 
-The models analyze transaction features and generate predictions to help identify suspicious transactions.
+The application combines model outcomes using a voting-based decision mechanism.
 
-## 🛠️ Technology Stack
+## Dataset
 
-### Frontend
-- HTML5
-- CSS3
-- JavaScript
-- Chart.js
+The project uses a credit card transaction dataset containing:
 
-### Backend
-- Python
-- FastAPI
-- REST APIs
-- Uvicorn
+- `Time`
+- `V1` to `V28`
+- `Amount`
+- `Class`
 
-### Machine Learning & Quantum Computing
-- NumPy
-- Pandas
-- Scikit-learn
-- XGBoost
-- PyTorch
-- PennyLane
-- Joblib
+The dataset contains 30 input features and one target column.
 
-### Database & Authentication
-- MongoDB Atlas
-- PyMongo
-- JWT Authentication
-- Argon2 Password Hashing
+The `Class` column represents the transaction label:
+- `0` – Legitimate transaction
+- `1` – Fraudulent transaction
 
-### Deployment & Tools
-- Git
-- GitHub
-- Render
-- Swagger UI
+Users can upload their transaction datasets through the application for validation and analysis.
 
-## 🏗️ System Architecture
+**Note:** Uploaded datasets must follow the expected feature structure supported by the backend.
 
-```text
-              USER
-                |
-                v
-       QUANTUMSENTINEL FRONTEND
-          HTML / CSS / JS
-                |
-                v
-          FASTAPI BACKEND
-                |
-       +--------+---------+
-       |                  |
-       v                  v
-  AUTHENTICATION      DATA UPLOAD
-       |                  |
-       v                  v
-  MONGODB ATLAS       DATA PROCESSING
-                          |
-                          v
-                  FRAUD DETECTION
-                          |
-             +------------+------------+
-             |            |            |
-             v            v            v
-         Random       XGBoost       RBM Models
-         Forest                     Classical &
-                                    Quantum-Assisted
-             |            |            |
-             +------------+------------+
-                          |
-                          v
-                  PREDICTION RESULTS
-                          |
-                          v
-                 ANALYTICS DASHBOARD
-                          |
-                          v
-                  CSV / JSON REPORTS
-```
+---
 
-## 📂 Project Structure
+## Backend API Endpoints
+
+The backend exposes REST API endpoints through FastAPI.
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/health` | GET | Check backend health |
+| `/api/auth/register` | POST | Register a new user |
+| `/api/auth/login` | POST | Authenticate a user |
+| `/api/users/me` | GET | Retrieve logged-in user details |
+| `/api/users/dashboard` | GET | User dashboard information |
+| `/api/users/transactions` | GET | User transaction history |
+| `/api/predict` | POST | Predict transaction fraud |
+| `/api/transactions` | GET | Retrieve transaction records |
+| `/api/uploads/validate` | POST | Validate uploaded datasets |
+| `/api/uploads/analyze` | POST | Analyze uploaded datasets |
+| `/api/reports/{upload_id}/csv` | GET | Download CSV report |
+| `/api/reports/{upload_id}/json` | GET | Download JSON report |
+| `/api/admin/dashboard` | GET | Admin dashboard |
+| `/api/admin/users` | GET | Admin user management |
+| `/api/admin/recent-activity` | GET | Recent system activity |
+| `/api/email-approval/{token}` | GET | Open account approval confirmation |
+| `/api/email-approval/confirm` | POST | Confirm approval or rejection |
+
+Some endpoints require JWT authentication and administrator privileges.
+
+## Project Structure
 
 ```text
-QuantumSentinel-Fraud-Detection/
+QuantumSentinel_Fraud_Detection/
 │
 ├── backend/
 │   ├── app/
-│   │   └── main.py
-│   ├── auth/
+│   │   ├── main.py
+│   │   ├── auth_routes.py
+│   │   ├── user_routes.py
+│   │   ├── admin_routes.py
+│   │   ├── upload_routes.py
+│   │   ├── report_routes.py
+│   │   ├── email_approval_routes.py
+│   │   └── email_service.py
+│   │
 │   ├── database/
-│   ├── models/
-│   ├── quantum/
-│   ├── routes/
-│   ├── services/
-│   ├── requirements.txt
-│   └── .python-version
+│   │   └── connection.py
+│   │
+│   ├── .env
+│   └── requirements.txt
 │
 ├── frontend/
 │   ├── index.html
 │   ├── css/
+│   │   └── style.css
 │   └── js/
 │       └── script.js
 │
-├── .gitignore
-└── README.md
+├── dataset/
+│   └── test_transactions.csv
+│
+├── models/
+│
+├── README.md
+└── .gitignore
 ```
 
-## ⚙️ Installation and Setup
+*The structure above represents the main project components; additional model, configuration, and utility files may exist in the repository.*
+
+---
+
+## Installation and Setup
 
 ### 1. Clone the Repository
 
@@ -166,7 +285,7 @@ cd backend
 python -m venv .venv
 ```
 
-Activate the environment on Windows:
+Activate it on Windows:
 
 ```bash
 .venv\Scripts\activate
@@ -180,123 +299,104 @@ pip install -r requirements.txt
 
 ### 5. Configure Environment Variables
 
-Create a `.env` file inside the backend folder.
+Create a `.env` file inside the backend directory.
 
 ```env
 MONGO_URI=your_mongodb_connection_string
 DATABASE_NAME=your_database_name
-JWT_SECRET_KEY=your_secure_secret_key
+JWT_SECRET_KEY=your_secret_key
+
+BREVO_API_KEY=your_brevo_api_key
+SMTP_EMAIL=your_verified_sender_email
+ADMIN_EMAIL=your_admin_email
+
+EMAIL_APPROVAL_BASE_URL=https://quantumsentinel-fraud-detection.onrender.com
 ```
 
-Replace the placeholder values with your own configuration.
-
-**Important:** Never upload your `.env` file or database credentials to GitHub.
+**Important:** Never upload `.env`, database credentials, API keys, or secret tokens to GitHub.
 
 ### 6. Start the Backend
 
-From the `backend` directory, run:
+From the backend directory:
 
 ```bash
-uvicorn app.main:app --host 127.0.0.1 --port 8002 --reload
+uvicorn app.main:app --reload --port 8001
 ```
 
-Backend URL:
+Backend:
 
 ```text
-http://127.0.0.1:8002
+http://127.0.0.1:8001
 ```
 
-### 7. Start the Frontend
-
-Open another terminal:
-
-```bash
-cd frontend
-python -m http.server 5500
-```
-
-Open:
+Swagger API documentation:
 
 ```text
-http://127.0.0.1:5500
+http://127.0.0.1:8001/docs
 ```
 
-## 🔗 API Documentation
+### 7. Run the Frontend
 
-FastAPI provides interactive API documentation through Swagger UI.
+Open `frontend/index.html` in a browser or serve the frontend using a local development server.
 
-**Local API Documentation:**
+---
 
-http://127.0.0.1:8002/docs
+## Live Deployment
 
-**Live API Documentation:**
+**Frontend:**  
+https://quantumsentinel-fraud-detection-frontend.onrender.com
 
+**Backend:**  
+https://quantumsentinel-fraud-detection.onrender.com
+
+**API Documentation:**  
 https://quantumsentinel-fraud-detection.onrender.com/docs
 
-### Main API Endpoints
+The application is deployed using Render, with MongoDB Atlas for database storage and Brevo for transactional email delivery.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health` | Backend health check |
-| POST | `/api/auth/register` | User registration |
-| POST | `/api/auth/login` | User login |
-| GET | `/api/users/me` | Get user profile |
-| GET | `/api/users/dashboard` | User dashboard |
-| GET | `/api/users/transactions` | User transactions |
-| POST | `/api/uploads/validate` | Validate uploaded dataset |
-| POST | `/api/uploads/analyze` | Analyze uploaded dataset |
-| GET | `/api/admin/dashboard` | Admin dashboard |
+---
 
-Additional report endpoints provide CSV and JSON downloads.
+## Testing and Validation
 
-## ☁️ Live Deployment
+The following workflows have been implemented and tested during development:
 
-The application is deployed using Render.
+- User registration and pending approval response.
+- JWT-based authentication.
+- Protected API access.
+- Dataset validation using a 100-row test dataset.
+- CSV report generation and download.
+- JSON report generation and download.
+- User dashboard data retrieval.
+- Admin-only endpoint access restrictions.
+- Integration of Brevo email delivery into the registration workflow.
 
-| Component | Deployment |
-|---|---|
-| Frontend | [Open QuantumSentinel](https://quantumsentinel-fraud-detection-frontend.onrender.com) |
-| Backend | [Open Backend](https://quantumsentinel-fraud-detection.onrender.com) |
-| API Documentation | [Swagger UI](https://quantumsentinel-fraud-detection.onrender.com/docs) |
-| Health Check | [Backend Health](https://quantumsentinel-fraud-detection.onrender.com/health) |
+The complete administrator email approval and user notification workflow should be verified end-to-end after deployment.
 
-**Note:** Render free services may take some time to respond after periods of inactivity.
+---
 
-## 🎯 Project Objectives
+## Future Enhancements
 
-- Develop an intelligent financial fraud detection platform.
-- Compare traditional machine learning models with quantum-assisted approaches.
-- Simplify large-scale transaction analysis through dataset uploads.
-- Provide interactive fraud analytics and reporting.
-- Explore the practical application of quantum computing concepts in financial security.
-
-## 🔮 Future Enhancements
-
+- Advanced fraud analytics and visualizations.
+- Improved fraud detection accuracy.
 - Real-time transaction monitoring.
-- Advanced anomaly detection.
-- Improved model optimization and evaluation.
-- Interactive fraud location visualization.
-- Enhanced admin analytics.
-- Scalable cloud infrastructure.
-
-## 👩‍💻 Developed By
-
-**Soniya Shaik**
-
-B.Tech – Computer Science and Engineering (AI & ML)
-
-Sri Venkateswara College of Engineering and Technology
-
-GitHub: [soniyashaik29](https://github.com/soniyashaik29)
+- More quantum machine-learning experiments.
+- Enhanced administrator controls.
+- Detailed model performance comparison.
+- Additional reporting and export options.
 
 ---
 
-## 📜 License
+## Project Objective
 
-This project is developed for educational and research purposes. Add an appropriate open-source license if you intend to distribute or reuse the source code.
+The main objective of QuantumSentinel is to develop an intelligent, secure, and user-friendly fraud detection platform that combines classical machine learning and quantum-assisted learning to support financial transaction analysis.
+
+## Developer
+
+**Soniya Shaik**  
+B.Tech – Computer Science (AI & ML)
+
+GitHub: https://github.com/soniyashaik29
 
 ---
 
-<p align="center">
-  <strong>QuantumSentinel – Making Financial Transactions Smarter and Safer with AI.</strong>
-</p>
+**QuantumSentinel – Detect. Analyze. Protect.**
