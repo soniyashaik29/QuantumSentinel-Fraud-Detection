@@ -296,19 +296,43 @@ def confirm_email_decision(token: str = Form(...)):
         "_id": ObjectId(user_id)
     })
 
-    email_status = "sent"
+    # Send notification email to the registered user.
+    email_status = "failed"
 
     try:
 
-        send_user_decision_email(
+        print(
+            f"Sending {decision} notification email to: "
+            f"{user.get('email', 'Unknown')}"
+        )
+
+        email_sent = send_user_decision_email(
             user.get("full_name", "User"),
             user["email"],
             decision
         )
 
+        if email_sent:
+
+            email_status = "accepted"
+
+            print(
+                "User notification email accepted by Brevo."
+            )
+
+        else:
+
+            print(
+                "User notification email was not accepted "
+                "by the email service."
+            )
+
     except Exception as error:
 
-        print("User notification email failed:", error)
+        print(
+            "User notification email failed:",
+            str(error)
+        )
 
         email_status = "failed"
 
@@ -319,6 +343,7 @@ def confirm_email_decision(token: str = Form(...)):
     )
 
     safe_message = html.escape(message)
+
     safe_user_name = html.escape(
         user.get("full_name", "User")
     )
