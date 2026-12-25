@@ -895,10 +895,7 @@ function renderAnalyticsCharts(transactions = transactionData) {
     };
 
     transactions.forEach(transaction => {
-        const predictions =
-            transaction.predictions ||
-            transaction.model_predictions ||
-            transaction;
+        const predictions = getTransactionPrediction(transaction);
 
         const result = getOverallResult(predictions);
 
@@ -1348,6 +1345,7 @@ async function loadTransactions() {
         transactionData = getTransactionRows(data);
 
         filterTransactions();
+        renderAnalyticsCharts(transactionData);
     } catch (error) {
         console.error("Transaction history loading failed:", error);
 
